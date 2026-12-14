@@ -1,0 +1,228 @@
+{
+ "uid": "agro-metricas",
+ "title": "AgroConecta · Uso de la plataforma",
+ "schemaVersion": 39,
+ "version": 1,
+ "refresh": "1m",
+ "time": {
+  "from": "now-6h",
+  "to": "now"
+ },
+ "panels": [
+  {
+   "id": 1,
+   "title": "Eventos procesados",
+   "type": "stat",
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 6,
+    "h": 5
+   },
+   "datasource": {
+    "type": "postgres",
+    "uid": "agro-pg"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "postgres",
+      "uid": "agro-pg"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT sum(total) AS \"Eventos\" FROM metricas WHERE indicador='eventos_por_tipo'"
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   }
+  },
+  {
+   "id": 2,
+   "title": "Eventos por tipo",
+   "type": "piechart",
+   "gridPos": {
+    "x": 6,
+    "y": 0,
+    "w": 9,
+    "h": 9
+   },
+   "datasource": {
+    "type": "postgres",
+    "uid": "agro-pg"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "postgres",
+      "uid": "agro-pg"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT clave AS tipo, total FROM metricas WHERE indicador='eventos_por_tipo'"
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "values": true,
+     "calcs": [],
+     "fields": ""
+    },
+    "legend": {
+     "displayMode": "table",
+     "placement": "right",
+     "values": [
+      "value"
+     ]
+    }
+   }
+  },
+  {
+   "id": 3,
+   "title": "Dispositivos",
+   "type": "piechart",
+   "gridPos": {
+    "x": 15,
+    "y": 0,
+    "w": 9,
+    "h": 9
+   },
+   "datasource": {
+    "type": "postgres",
+    "uid": "agro-pg"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "postgres",
+      "uid": "agro-pg"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT clave AS dispositivo, total FROM metricas WHERE indicador='dispositivos'"
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "values": true,
+     "calcs": [],
+     "fields": ""
+    },
+    "legend": {
+     "displayMode": "table",
+     "placement": "right",
+     "values": [
+      "value"
+     ]
+    }
+   }
+  },
+  {
+   "id": 4,
+   "title": "Tráfico por día",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 0,
+    "y": 9,
+    "w": 24,
+    "h": 8
+   },
+   "datasource": {
+    "type": "postgres",
+    "uid": "agro-pg"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "postgres",
+      "uid": "agro-pg"
+     },
+     "format": "time_series",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT clave::date AS time, total AS \"Eventos\" FROM metricas WHERE indicador='trafico_por_dia' ORDER BY 1"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "title": "Tráfico por hora del día",
+   "type": "barchart",
+   "gridPos": {
+    "x": 0,
+    "y": 17,
+    "w": 12,
+    "h": 8
+   },
+   "datasource": {
+    "type": "postgres",
+    "uid": "agro-pg"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "postgres",
+      "uid": "agro-pg"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT lpad(clave,2,'0') AS hora, total AS \"Eventos\" FROM metricas WHERE indicador='trafico_por_hora' ORDER BY 1"
+    }
+   ],
+   "options": {
+    "legend": {
+     "showLegend": false
+    }
+   }
+  },
+  {
+   "id": 6,
+   "title": "Búsquedas sin resultados (demanda no cubierta)",
+   "type": "barchart",
+   "gridPos": {
+    "x": 12,
+    "y": 17,
+    "w": 12,
+    "h": 8
+   },
+   "datasource": {
+    "type": "postgres",
+    "uid": "agro-pg"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "postgres",
+      "uid": "agro-pg"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT clave AS producto, total AS \"Búsquedas\" FROM metricas WHERE indicador='sin_resultados' ORDER BY total DESC LIMIT 10"
+    }
+   ],
+   "options": {
+    "legend": {
+     "showLegend": false
+    }
+   }
+  }
+ ]
+}

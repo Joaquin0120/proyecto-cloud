@@ -1,2 +1,2 @@
 # Aplicar con: kubectl apply -k k8s/
-resources: [namespace.yaml, configmap.yaml, postgres.yaml, api.yaml, web.yaml, ingress.yaml]
+resources: [namespace.yaml, configmap.yaml, postgres.yaml, api.yaml, web.yaml, ingress.yaml, bigdata]
