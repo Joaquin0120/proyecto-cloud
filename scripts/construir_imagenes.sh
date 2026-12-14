@@ -4,7 +4,7 @@
 set -euo pipefail
 VERSION="${1:-1.0}"
 construir() {  # nombre, carpeta de contexto
-  docker build --network host -t "localhost:32000/agro-$1:$VERSION" "$2"
+  docker build --pull --network host -t "localhost:32000/agro-$1:$VERSION" "$2"
   docker push "localhost:32000/agro-$1:$VERSION"
 }
 construir api servicios/api
