@@ -40,3 +40,15 @@ docs/             Evidencias para el informe
 ## Seguridad
 
 Este repositorio es público: no contiene contraseñas, claves S3, tokens ni `kubeconfig`. Los secretos se crean en el clúster con `kubectl create secret` y las claves S3 se guardan fuera del repositorio.
+
+## Big Data (ingesta, almacenamiento, procesamiento, visualización)
+
+| Etapa | Herramienta | Archivos |
+| --- | --- | --- |
+| Ingesta | Fluent Bit (DaemonSet) lee los eventos JSON de la API | `k8s/bigdata/fluentbit*` |
+| Almacenamiento | SeaweedFS S3, bucket `agro-datalake` (`eventos/`, `curado/`) | `infra/` |
+| Procesamiento | Spark (CronJob cada 30 min): Parquet + tabla `metricas` | `bigdata/spark/` |
+| Visualización | Grafana (`grafana.agro.local`), 6 paneles | `k8s/bigdata/grafana/` |
+
+Orden: `make secretos-bigdata` (gw) → `make imagenes` (k8s1) → `make k8s` (gw) → `make datos` (gw) → `make procesar` (gw).
+Los eventos sintéticos (150 000, 60 días) no contienen datos personales; solo tipo, hora, dispositivo y rol.

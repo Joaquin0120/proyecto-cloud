@@ -1,0 +1,32 @@
+# Ingesta: un Fluent Bit por nodo envía los eventos de la API al data lake
+apiVersion: apps/v1
+kind: DaemonSet
+metadata: {name: fluent-bit, namespace: agro, labels: {app: fluent-bit}}
+spec:
+  selector: {matchLabels: {app: fluent-bit}}
+  template:
+    metadata: {labels: {app: fluent-bit}}
+    spec:
+      containers:
+        - name: fluent-bit
+          image: fluent/fluent-bit:3.2
+          env:
+            - {name: AWS_ACCESS_KEY_ID, valueFrom: {secretKeyRef: {name: s3-datalake, key: S3_ACCESS_KEY}}}
+            - {name: AWS_SECRET_ACCESS_KEY, valueFrom: {secretKeyRef: {name: s3-datalake, key: S3_SECRET_KEY}}}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 200m, memory: 128Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: config, mountPath: /fluent-bit/etc, readOnly: true}
+            - {name: logs, mountPath: /var/log, readOnly: true}
+            - {name: estado, mountPath: /var/lib/fluent-bit}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - {name: config, configMap: {name: fluent-bit-config}}
+        - {name: logs, hostPath: {path: /var/log}}
+        - {name: estado, hostPath: {path: /var/lib/fluent-bit, type: DirectoryOrCreate}}
+        - {name: tmp, emptyDir: {}}

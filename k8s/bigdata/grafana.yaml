@@ -1,0 +1,53 @@
+# Visualización: Grafana lee la tabla `metricas` de PostgreSQL (datasource y tablero provisionados)
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: grafana, namespace: agro}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: grafana}}
+  template:
+    metadata: {labels: {app: grafana}}
+    spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 472, fsGroup: 472, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: grafana
+          image: grafana/grafana:11.3.1
+          ports: [{containerPort: 3000}]
+          env:
+            - {name: GF_USERS_ALLOW_SIGN_UP, value: "false"}
+            - {name: GF_ANALYTICS_REPORTING_ENABLED, value: "false"}
+            - {name: GF_SECURITY_ADMIN_PASSWORD, valueFrom: {secretKeyRef: {name: grafana-admin, key: GF_ADMIN_PASSWORD}}}
+            - {name: DB_PASSWORD, valueFrom: {secretKeyRef: {name: agro-secretos, key: DB_PASSWORD}}}
+          readinessProbe: {httpGet: {path: /api/health, port: 3000}, initialDelaySeconds: 10}
+          resources:
+            requests: {cpu: 100m, memory: 192Mi}
+            limits: {cpu: 500m, memory: 384Mi}
+          securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+          volumeMounts:
+            - {name: datasources, mountPath: /etc/grafana/provisioning/datasources}
+            - {name: proveedor, mountPath: /etc/grafana/provisioning/dashboards}
+            - {name: tableros, mountPath: /var/lib/grafana-dashboards}
+            - {name: datos, mountPath: /var/lib/grafana}
+      volumes:
+        - {name: datasources, configMap: {name: grafana-datasource}}
+        - {name: proveedor, configMap: {name: grafana-proveedor}}
+        - {name: tableros, configMap: {name: grafana-tableros}}
+        - {name: datos, emptyDir: {}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: grafana, namespace: agro}
+spec:
+  selector: {app: grafana}
+  ports: [{port: 3000, targetPort: 3000}]
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata: {name: grafana, namespace: agro}
+spec:
+  ingressClassName: public
+  rules:
+    - host: grafana.agro.local
+      http:
+        paths:
+          - {path: /, pathType: Prefix, backend: {service: {name: grafana, port: {number: 3000}}}}
