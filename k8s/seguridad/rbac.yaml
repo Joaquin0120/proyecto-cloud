@@ -1,0 +1,18 @@
+# Identidad y acceso: cuenta de auditoría con permisos de solo lectura (mínimo privilegio, sin acceso a secretos)
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: auditor, namespace: agro}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: solo-lectura, namespace: agro}
+rules:
+  - apiGroups: ["", "apps", "batch", "networking.k8s.io"]
+    resources: [pods, pods/log, services, events, deployments, statefulsets, daemonsets, cronjobs, jobs, ingresses, networkpolicies]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: auditor-solo-lectura, namespace: agro}
+subjects: [{kind: ServiceAccount, name: auditor, namespace: agro}]
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: solo-lectura}
