@@ -1,0 +1,20 @@
+# Playbook principal. Ejecutar con: make infra (pide la contraseña de sudo)
+- name: Configuración común
+  hosts: todas
+  become: true
+  roles: [comun]
+
+- name: Gateway
+  hosts: gw
+  become: true
+  roles: [gateway]
+
+- name: Nodos Kubernetes
+  hosts: k8s
+  become: true
+  roles: [microk8s]
+
+- name: Data lake
+  hosts: data
+  become: true
+  roles: [datos]

@@ -1,0 +1,7 @@
+# Red de agro-gw (copiar a /etc/netplan/50-cloud-init.yaml)
+network:
+  version: 2
+  ethernets:
+    ens33: {dhcp4: true}
+    ens37: {addresses: [10.10.10.254/24]}
+    ens38: {addresses: [10.10.20.254/24]}

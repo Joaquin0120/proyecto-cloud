@@ -1,0 +1,27 @@
+# MicroK8s en los nodos y acceso al registro propio. El token de unión (add-node) se pasa a mano.
+- name: MicroK8s instalado
+  community.general.snap:
+    name: microk8s
+    classic: true
+    channel: 1.31/stable
+
+- name: Usuario en el grupo microk8s
+  ansible.builtin.user:
+    name: "{{ ansible_user }}"
+    groups: microk8s
+    append: true
+
+- name: Carpeta del registro propio
+  ansible.builtin.file:
+    path: /var/snap/microk8s/current/args/certs.d/10.10.10.11:32000
+    state: directory
+    mode: "0755"
+
+- name: Configuración del registro propio
+  ansible.builtin.copy:
+    dest: /var/snap/microk8s/current/args/certs.d/10.10.10.11:32000/hosts.toml
+    content: |
+      server = "http://10.10.10.11:32000"
+      [host."http://10.10.10.11:32000"]
+      capabilities = ["pull", "resolve"]
+    mode: "0644"

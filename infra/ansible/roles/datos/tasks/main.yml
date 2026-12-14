@@ -1,0 +1,5 @@
+# Docker en el data lake. El disco, las claves S3 y el contenedor se crean a mano (ver README).
+- name: Docker instalado
+  ansible.builtin.apt:
+    name: docker.io
+    state: present

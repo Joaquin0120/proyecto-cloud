@@ -1,0 +1,5 @@
+# Recarga de las reglas del firewall
+- name: Recargar nftables
+  ansible.builtin.service:
+    name: nftables
+    state: restarted

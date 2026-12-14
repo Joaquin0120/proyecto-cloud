@@ -1,0 +1,5 @@
+# Reinicio de SSH tras cambiar su configuración
+- name: Reiniciar ssh
+  ansible.builtin.service:
+    name: ssh
+    state: restarted

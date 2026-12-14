@@ -1,0 +1,27 @@
+#!/usr/sbin/nft -f
+# Firewall y NAT de agro-gw. ens33=VMnet8 (Internet), ens37=VMnet2 (app), ens38=VMnet3 (datos)
+flush ruleset
+table inet filter {
+  chain input {
+    type filter hook input priority 0; policy drop;
+    ct state established,related accept
+    iif lo accept
+    ip protocol icmp accept
+    udp sport 67 udp dport 68 accept
+    iifname "ens37" ip saddr 10.10.10.1 tcp dport 22 accept
+  }
+  chain forward {
+    type filter hook forward priority 0; policy drop;
+    ct state established,related accept
+    ip protocol icmp accept
+    iifname "ens37" oifname "ens33" accept
+    iifname "ens38" oifname "ens33" accept
+    iifname "ens37" oifname "ens38" ip daddr 10.10.20.10 tcp dport 8333 accept
+  }
+}
+table ip nat {
+  chain postrouting {
+    type nat hook postrouting priority 100;
+    oifname "ens33" masquerade
+  }
+}
