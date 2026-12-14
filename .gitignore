@@ -1,0 +1,17 @@
+# Secretos y credenciales: nunca al repositorio
+.env
+*.env
+secretos.env
+*.pem
+*.key
+id_ed25519
+id_rsa
+kubeconfig
+.kube/
+config
+s3.json
+*.vault
+# Evidencias y temporales
+*.retry
+__pycache__/
+*.log

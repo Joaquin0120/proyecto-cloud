@@ -1,0 +1,24 @@
+# Paquetes base, nombres de host y SSH solo con llaves
+- name: Paquetes base
+  ansible.builtin.apt:
+    name: [open-vm-tools, curl, ca-certificates, ufw]
+    state: present
+    update_cache: true
+
+- name: Nombres de las VM en /etc/hosts
+  ansible.builtin.blockinfile:
+    path: /etc/hosts
+    block: |
+      10.10.10.254 agro-gw
+      10.10.10.11 agro-k8s1
+      10.10.10.12 agro-k8s2
+      10.10.20.10 agro-data
+
+- name: SSH sin contraseña ni root
+  ansible.builtin.copy:
+    dest: /etc/ssh/sshd_config.d/00-agro.conf
+    content: |
+      PasswordAuthentication no
+      PermitRootLogin no
+    mode: "0644"
+  notify: Reiniciar ssh

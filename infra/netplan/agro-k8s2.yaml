@@ -1,0 +1,12 @@
+# Red de agro-k8s2 (copiar a /etc/netplan/50-cloud-init.yaml)
+network:
+  version: 2
+  ethernets:
+    ens33:
+      dhcp4: false
+      addresses: [10.10.10.12/24]
+      routes:
+        - to: default
+          via: 10.10.10.254
+      nameservers:
+        addresses: [8.8.8.8]
