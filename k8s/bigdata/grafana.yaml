@@ -46,6 +46,7 @@ kind: Ingress
 metadata: {name: grafana, namespace: agro}
 spec:
   ingressClassName: public
+  tls: [{hosts: [grafana.agro.local], secretName: agro-tls}]
   rules:
     - host: grafana.agro.local
       http:

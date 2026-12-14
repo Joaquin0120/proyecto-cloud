@@ -6,6 +6,7 @@ metadata:
   namespace: agro
 spec:
   ingressClassName: public
+  tls: [{hosts: [agro.local], secretName: agro-tls}]
   rules:
     - host: agro.local
       http:
