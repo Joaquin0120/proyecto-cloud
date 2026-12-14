@@ -17,5 +17,4 @@ echo "--- TLS ---"
 curl -sk -m5 -o /dev/null -w "HTTPS agro.local: %{http_code}\n" --resolve agro.local:443:10.10.10.11 https://agro.local/
 curl -s -m5 -o /dev/null -w "HTTP redirige (esperado 308): %{http_code}\n" --resolve agro.local:80:10.10.10.11 http://agro.local/
 echo "--- Contenedores sin root ---"
-kubectl -n agro get pods -l 'app in (api,web)' -o jsonpath='{range .items[*]}{.metadata.name}{" uid="}{.spec.containers[0].securityContext.runAsUser}{"\n"}{end}'
-kubectl -n agro exec deploy/api -- id -u
+for d in api web; do echo -n "$d corre como uid: "; kubectl -n agro exec deploy/$d -- id -u; done
