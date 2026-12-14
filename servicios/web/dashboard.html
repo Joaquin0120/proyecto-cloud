@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'" />
+  <title>AgroConecta | Panel de datos</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="header">
+    <nav class="nav">
+      <a class="logo" href="index.html">AgroConecta</a>
+      <div class="nav-links">
+        <a href="index.html">Catálogo</a>
+        <a href="dashboard.html">Panel de datos</a>
+      </div>
+    </nav>
+
+    <section class="hero hero-panel">
+      <div>
+        <span class="badge">Big Data en AWS</span>
+        <h1>Panel de analítica de datos</h1>
+        <p>Cada gráfico es el resultado de una consulta SQL en Amazon Athena sobre el data lake en S3, con datos reales y simulados.</p>
+        <button id="btnActualizar" class="btn secondary" type="button">Actualizar</button>
+        <p id="generado" class="nota-hero"></p>
+      </div>
+    </section>
+  </header>
+
+  <main>
+    <section class="section">
+      <div class="section-title">
+        <h2>Resumen del data lake</h2>
+      </div>
+      <div id="kpis" class="grid"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-title">
+        <h2>Uso de la plataforma</h2>
+      </div>
+      <div class="paneles">
+        <article class="grafico">
+          <h3>Eventos por tipo</h3>
+          <p>Qué hacen los usuarios en la plataforma.</p>
+          <div id="graficoTipos">Cargando...</div>
+        </article>
+        <article class="grafico">
+          <h3>Tráfico por día</h3>
+          <p>Eventos registrados cada día (datos particionados por fecha).</p>
+          <div id="graficoDias">Cargando...</div>
+        </article>
+        <article class="grafico">
+          <h3>Visitas al catálogo por hora</h3>
+          <p>Horas del día con más movimiento.</p>
+          <div id="graficoHoras">Cargando...</div>
+        </article>
+        <article class="grafico">
+          <h3>Dispositivos</h3>
+          <p>Desde dónde se usa AgroConecta.</p>
+          <div id="graficoDispositivos">Cargando...</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-title">
+        <h2>Mercado</h2>
+      </div>
+      <div class="paneles">
+        <article class="grafico">
+          <h3>Búsquedas sin resultados</h3>
+          <p>Demanda que ningún agricultor cubre todavía.</p>
+          <div id="graficoSinResultados">Cargando...</div>
+        </article>
+        <article class="grafico">
+          <h3>Precio promedio por producto (USD)</h3>
+          <p>Los productos con mayor precio medio.</p>
+          <div id="graficoPrecios">Cargando...</div>
+        </article>
+        <article class="grafico">
+          <h3>Productos por ubicación</h3>
+          <p>Dónde se concentra la oferta.</p>
+          <div id="graficoUbicaciones">Cargando...</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <p class="nota">Flujo de datos: DynamoDB y eventos de uso → Amazon S3 (data lake) → Amazon Athena (SQL) → AWS Lambda → esta página. Los productos y eventos marcados como simulados se generaron para demostrar el procesamiento de grandes volúmenes.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>AgroConecta · Plataforma serverless en AWS</p>
+  </footer>
+
+  <p id="mensaje" class="toast" role="status"></p>
+
+  <script type="module" src="dashboard.js"></script>
+</body>
+</html>

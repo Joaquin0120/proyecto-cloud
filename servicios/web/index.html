@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https: data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'" />
+  <title>AgroConecta | Del campo a tu mesa</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="header">
+    <nav class="nav">
+      <div class="logo">AgroConecta</div>
+      <div class="nav-links">
+        <a href="#productos">Productos</a>
+        <a href="dashboard.html">Panel de datos</a>
+        <a href="#publicar" id="navPublicar" hidden>Publicar</a>
+      </div>
+      <div class="nav-actions">
+        <span id="usuarioActual" class="usuario-actual"></span>
+        <button id="btnAcceso" class="btn" type="button">Ingresar</button>
+        <button id="btnSalir" class="btn secondary" type="button" hidden>Cerrar sesión</button>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div>
+        <span class="badge">Marketplace agrícola ecuatoriano</span>
+        <h1>Productos frescos, directo del campo.</h1>
+        <p>Conectamos a quienes cultivan con quienes buscan alimentos frescos, precios justos y una compra más cercana.</p>
+        <a class="btn" href="#productos">Explorar productos</a>
+        <button id="btnVender" class="btn secondary" type="button">Quiero vender</button>
+      </div>
+      <aside class="hero-card">
+        <h3>¿Cómo funciona?</h3>
+        <ul>
+          <li>El agricultor publica sus productos.</li>
+          <li>El consumidor busca y compara precios.</li>
+          <li>Ambos coordinan la entrega y el pago directamente.</li>
+        </ul>
+      </aside>
+    </section>
+  </header>
+
+  <main>
+    <section id="productos" class="section">
+      <div class="section-title">
+        <h2>Productos disponibles</h2>
+      </div>
+      <input id="buscador" class="buscador" type="search" placeholder="Buscar por producto, agricultor o ubicación..." />
+      <div id="productosContainer" class="grid"></div>
+      <div class="form-actions"><button id="btnMas" class="btn secondary" type="button" hidden>Ver más productos</button></div>
+    </section>
+
+    <section id="publicar" class="section" hidden>
+      <div class="form-section">
+        <h2 id="tituloForm">Publicar producto agrícola</h2>
+        <p>Completa la información para mostrar tu producto en el marketplace.</p>
+
+        <form id="productoForm" class="form">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="nombre">Nombre del producto</label>
+              <input id="nombre" type="text" maxlength="60" required />
+            </div>
+            <div class="form-group">
+              <label for="precio">Precio USD</label>
+              <input id="precio" type="number" min="0" step="0.01" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="unidad">Unidad de venta</label>
+              <select id="unidad">
+                <option value="kg">Kilogramo (kg)</option>
+                <option value="lb">Libra (lb)</option>
+                <option value="saco">Saco</option>
+                <option value="unidad">Unidad</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="ubicacion">Ubicación</label>
+              <input id="ubicacion" type="text" maxlength="80" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="descripcion">Descripción</label>
+            <textarea id="descripcion" maxlength="240" required></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button id="btnGuardar" class="btn" type="submit">Publicar producto</button>
+            <button id="btnCancelar" class="btn secondary" type="button" hidden>Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>AgroConecta · Plataforma serverless en AWS</p>
+  </footer>
+
+  <p id="mensaje" class="toast" role="status"></p>
+
+  <dialog id="modalAuth" class="modal">
+    <div class="modal-tabs">
+      <button id="tabLogin" class="btn secondary btn-small" type="button">Iniciar sesión</button>
+      <button id="tabRegistro" class="btn secondary btn-small" type="button">Crear cuenta</button>
+      <button id="btnCerrarModal" class="btn btn-small" type="button" aria-label="Cerrar">✕</button>
+    </div>
+
+    <p id="errorAuth" class="message error" role="alert"></p>
+
+    <form id="formLogin" class="form">
+      <h2>Inicia sesión</h2>
+      <div class="form-group">
+        <label for="loginCorreo">Correo electrónico</label>
+        <input id="loginCorreo" name="correo" type="email" required />
+      </div>
+      <div class="form-group">
+        <label for="loginPassword">Contraseña</label>
+        <input id="loginPassword" name="password" type="password" maxlength="72" required />
+      </div>
+      <button class="btn" type="submit">Iniciar sesión</button>
+    </form>
+
+    <form id="formRegistro" class="form" hidden>
+      <h2>Crea tu cuenta</h2>
+      <div class="form-group">
+        <label for="registroNombre">Nombre completo</label>
+        <input id="registroNombre" name="nombre" type="text" maxlength="60" required />
+      </div>
+      <div class="form-group">
+        <label for="registroCorreo">Correo electrónico</label>
+        <input id="registroCorreo" name="correo" type="email" required />
+      </div>
+      <div class="form-group">
+        <label for="registroPassword">Contraseña (mínimo 8 caracteres)</label>
+        <input id="registroPassword" name="password" type="password" minlength="8" maxlength="72" required />
+      </div>
+      <div class="form-group">
+        <label for="registroRol">¿Cómo usarás AgroConecta?</label>
+        <select id="registroRol" name="rol">
+          <option value="cliente">Quiero comprar productos</option>
+          <option value="agricultor">Quiero vender productos</option>
+        </select>
+      </div>
+      <button class="btn" type="submit">Crear mi cuenta</button>
+    </form>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

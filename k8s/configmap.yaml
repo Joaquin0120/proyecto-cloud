@@ -1,0 +1,10 @@
+# Configuración no secreta de la API
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agro-config
+  namespace: agro
+data:
+  DB_HOST: db
+  DB_NAME: agroconecta
+  DB_USER: agro

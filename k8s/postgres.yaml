@@ -1,0 +1,52 @@
+# Base de datos PostgreSQL con volumen persistente (5 Gi en el disco extra de agro-k8s1)
+apiVersion: v1
+kind: Service
+metadata:
+  name: db
+  namespace: agro
+spec:
+  selector: {app: db}
+  ports: [{port: 5432}]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: db
+  namespace: agro
+spec:
+  serviceName: db
+  replicas: 1
+  selector:
+    matchLabels: {app: db}
+  template:
+    metadata:
+      labels: {app: db}
+    spec:
+      nodeSelector: {rol: datos}
+      securityContext: {fsGroup: 999}
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports: [{containerPort: 5432}]
+          env:
+            - {name: POSTGRES_DB, value: agroconecta}
+            - {name: POSTGRES_USER, value: agro}
+            - {name: PGDATA, value: /var/lib/postgresql/data/pgdata}
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: agro-secretos, key: DB_PASSWORD}}
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+          readinessProbe:
+            exec: {command: [pg_isready, -U, agro, -d, agroconecta]}
+            periodSeconds: 10
+          volumeMounts:
+            - {name: datos, mountPath: /var/lib/postgresql/data}
+  volumeClaimTemplates:
+    - metadata:
+        name: datos
+      spec:
+        accessModes: [ReadWriteOnce]
+        storageClassName: microk8s-hostpath
+        resources:
+          requests: {storage: 5Gi}
