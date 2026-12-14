@@ -17,6 +17,8 @@ Marketplace agrícola sobre un centro de datos privado virtualizado (VMware): 4 
 infra/netplan/    Red de cada VM
 infra/nftables/   Firewall y NAT del gateway
 infra/ansible/    Configuración automática (roles: comun, gateway, microk8s, datos)
+servicios/api/    API (FastAPI + PostgreSQL)
+servicios/web/    Sitio web estático (nginx)
 k8s/              Manifiestos de Kubernetes (web, api, db, ingress)
 bigdata/          Generador de datos, Fluent Bit y trabajo de Spark
 scripts/          Utilidades (verificar.sh)
@@ -29,7 +31,11 @@ docs/             Evidencias para el informe
 2. Copiar la llave SSH de agro-gw a las otras tres VM (`ssh-copy-id`).
 3. Configurar todo: `make infra` (pide la contraseña de sudo; se puede repetir sin problema).
 4. A mano, una vez: montar los discos extra, crear el clúster (`microk8s add-node` / `join --worker`), habilitar complementos (`microk8s enable dns hostpath-storage ingress metrics-server registry`) y levantar SeaweedFS en agro-data.
-5. Verificar: `make verificar`.
+5. Etiquetar el nodo de datos: `kubectl label node agro-k8s1 rol=datos`.
+6. Secretos (aleatorios, no se guardan en el repositorio): `make secretos`.
+7. Imágenes (en agro-k8s1, con el repositorio clonado): `make imagenes`.
+8. Desplegar: `make k8s`. Acceso: `http://agro.local` (en el PC: `10.10.10.11 agro.local` en el archivo hosts).
+9. Verificar: `make verificar`.
 
 ## Seguridad
 

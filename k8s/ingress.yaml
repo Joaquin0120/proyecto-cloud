@@ -1,0 +1,14 @@
+# Entrada única: /api va a la API y el resto al sitio web
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: agro
+  namespace: agro
+spec:
+  ingressClassName: public
+  rules:
+    - host: agro.local
+      http:
+        paths:
+          - {path: /api, pathType: Prefix, backend: {service: {name: api, port: {number: 8000}}}}
+          - {path: /, pathType: Prefix, backend: {service: {name: web, port: {number: 8080}}}}
