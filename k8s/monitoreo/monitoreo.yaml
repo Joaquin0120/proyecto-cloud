@@ -1,0 +1,83 @@
+# Monitorización: Prometheus (métricas y alertas) y node-exporter (CPU y memoria de cada nodo)
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: prometheus, namespace: agro}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: prometheus-descubrir, namespace: agro}
+rules: [{apiGroups: [""], resources: [pods], verbs: [get, list, watch]}]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: prometheus-descubrir, namespace: agro}
+subjects: [{kind: ServiceAccount, name: prometheus, namespace: agro}]
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: prometheus-descubrir}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: prometheus, namespace: agro}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: prometheus}}
+  template:
+    metadata: {labels: {app: prometheus}}
+    spec:
+      serviceAccountName: prometheus
+      securityContext: {runAsNonRoot: true, runAsUser: 65534, fsGroup: 65534, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: prometheus
+          image: prom/prometheus:v2.55.1
+          args: [--config.file=/etc/prometheus/prometheus.yml, --storage.tsdb.path=/prometheus,
+                 --storage.tsdb.retention.time=2d]
+          ports: [{containerPort: 9090}]
+          readinessProbe: {httpGet: {path: /-/ready, port: 9090}}
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+          securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+          volumeMounts:
+            - {name: config, mountPath: /etc/prometheus, readOnly: true}
+            - {name: datos, mountPath: /prometheus}
+      volumes:
+        - {name: config, configMap: {name: prometheus-config}}
+        - {name: datos, emptyDir: {}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: prometheus, namespace: agro}
+spec:
+  selector: {app: prometheus}
+  ports: [{port: 9090}]
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata: {name: prometheus, namespace: agro}
+spec:
+  ingressClassName: public
+  tls: [{hosts: [prometheus.agro.local], secretName: agro-tls}]
+  rules:
+    - host: prometheus.agro.local
+      http:
+        paths:
+          - {path: /, pathType: Prefix, backend: {service: {name: prometheus, port: {number: 9090}}}}
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata: {name: node-exporter, namespace: agro}
+spec:
+  selector: {matchLabels: {app: node-exporter}}
+  template:
+    metadata: {labels: {app: node-exporter}}
+    spec:
+      hostNetwork: true
+      securityContext: {runAsNonRoot: true, runAsUser: 65534}
+      containers:
+        - name: node-exporter
+          image: prom/node-exporter:v1.8.2
+          args: [--web.listen-address=:9100, --collector.disable-defaults, --collector.cpu, --collector.meminfo, --collector.loadavg]
+          ports: [{containerPort: 9100}]
+          resources:
+            requests: {cpu: 20m, memory: 24Mi}
+            limits: {cpu: 100m, memory: 64Mi}
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}

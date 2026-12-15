@@ -6,4 +6,4 @@ configMapGenerator:
   - {name: fluent-bit-config, files: [fluentbit/fluent-bit.conf, fluentbit/parsers.conf]}
   - {name: grafana-datasource, files: [grafana/datasource.yaml]}
   - {name: grafana-proveedor, files: [grafana/proveedor.yaml]}
-  - {name: grafana-tableros, files: [grafana/agro.json]}
+  - {name: grafana-tableros, files: [grafana/agro.json, grafana/servicio.json]}

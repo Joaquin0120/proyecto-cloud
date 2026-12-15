@@ -1,0 +1,5 @@
+namespace: agro
+resources: [monitoreo.yaml, respaldo.yaml]
+generatorOptions: {disableNameSuffixHash: true}
+configMapGenerator:
+  - {name: prometheus-config, files: [prometheus.yml, reglas.yml]}

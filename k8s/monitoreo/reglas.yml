@@ -1,0 +1,23 @@
+groups:
+  - name: agro
+    rules:
+      - alert: ApiCaida
+        expr: sum(up{job="api"}) < 1
+        for: 1m
+        labels: {severidad: critica}
+        annotations: {resumen: "No hay ninguna réplica de la API respondiendo"}
+      - alert: ReplicaApiCaida
+        expr: sum(up{job="api"}) < 2
+        for: 1m
+        labels: {severidad: aviso}
+        annotations: {resumen: "Hay menos de 2 réplicas de la API activas"}
+      - alert: CpuNodoAlta
+        expr: 100 - avg by (nodo)(rate(node_cpu_seconds_total{mode="idle"}[2m])) * 100 > 80
+        for: 2m
+        labels: {severidad: aviso}
+        annotations: {resumen: "CPU del nodo {{ $labels.nodo }} por encima del 80 %"}
+      - alert: ErroresApi
+        expr: sum(rate(http_requests_total{status="5xx"}[2m])) / sum(rate(http_requests_total[2m])) > 0.05
+        for: 2m
+        labels: {severidad: aviso}
+        annotations: {resumen: "Más del 5 % de las peticiones terminan en error 5xx"}

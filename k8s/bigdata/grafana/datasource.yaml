@@ -9,3 +9,8 @@ datasources:
     isDefault: true
     jsonData: {database: agroconecta, sslmode: disable, postgresVersion: 1600}
     secureJsonData: {password: $DB_PASSWORD}
+  - name: Prometheus
+    uid: agro-prom
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
