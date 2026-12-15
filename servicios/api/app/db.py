@@ -1,6 +1,6 @@
-from psycopg.rows import dict_row
 import os
 
+from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
 from .config import BASE_DATOS, variable
