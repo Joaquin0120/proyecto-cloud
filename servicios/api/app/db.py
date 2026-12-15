@@ -1,4 +1,6 @@
 from psycopg.rows import dict_row
+import os
+
 from psycopg_pool import ConnectionPool
 
 from .config import BASE_DATOS, variable
@@ -18,7 +20,7 @@ CREATE TABLE IF NOT EXISTS metricas (
     generado TIMESTAMPTZ NOT NULL DEFAULT now());
 """
 
-pool = ConnectionPool(open=False, min_size=1, max_size=5, kwargs={"row_factory": dict_row})
+pool = ConnectionPool(open=False, min_size=1, max_size=int(os.environ.get("DB_POOL_MAX", 5)), kwargs={"row_factory": dict_row})
 
 
 def iniciar():
