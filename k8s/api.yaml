@@ -14,7 +14,7 @@ metadata:
   name: api
   namespace: agro
 spec:
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels: {app: api}
   template:
@@ -35,7 +35,7 @@ spec:
             - secretRef: {name: agro-secretos}
           resources:
             requests: {cpu: 100m, memory: 128Mi}
-            limits: {cpu: 600m, memory: 256Mi}
+            limits: {cpu: 300m, memory: 256Mi}
           readinessProbe:
             httpGet: {path: /api/salud, port: 8000}
             periodSeconds: 10

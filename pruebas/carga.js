@@ -1,14 +1,17 @@
-// Prueba de carga con k6: sube de 0 a 50 usuarios virtuales y mantiene la carga.
+// Prueba de carga con k6: sube a VUS usuarios virtuales (por defecto 50) y mantiene la carga.
+// Uso: k6 run -e VUS=20 carga.js
 // SLA definido: p95 < 500 ms y errores < 1 %.
 import http from 'k6/http';
 import { check, sleep } from 'k6';
+
+const VUS = Number(__ENV.VUS || 50);
 
 export const options = {
   insecureSkipTLSVerify: true,
   hosts: { 'agro.local': '10.10.10.11' },
   stages: [
-    { duration: '30s', target: 25 },
-    { duration: '60s', target: 50 },
+    { duration: '30s', target: Math.ceil(VUS / 2) },
+    { duration: '60s', target: VUS },
     { duration: '30s', target: 0 },
   ],
   thresholds: {
