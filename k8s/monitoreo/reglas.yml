@@ -2,12 +2,12 @@ groups:
   - name: agro
     rules:
       - alert: ApiCaida
-        expr: sum(up{job="api"}) < 1
+        expr: (sum(up{job="api"}) or vector(0)) < 1
         for: 1m
         labels: {severidad: critica}
         annotations: {resumen: "No hay ninguna réplica de la API respondiendo"}
       - alert: ReplicaApiCaida
-        expr: sum(up{job="api"}) < 2
+        expr: (sum(up{job="api"}) or vector(0)) < 2
         for: 1m
         labels: {severidad: aviso}
         annotations: {resumen: "Hay menos de 2 réplicas de la API activas"}
