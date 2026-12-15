@@ -1,0 +1,37 @@
+# Continuidad: copia de la base de datos cada hora (RPO 1 h) hacia el data lake (carpeta respaldos/)
+apiVersion: batch/v1
+kind: CronJob
+metadata: {name: respaldo-db, namespace: agro}
+spec:
+  schedule: "0 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        metadata: {labels: {app: respaldo}}
+        spec:
+          restartPolicy: Never
+          securityContext: {runAsNonRoot: true, runAsUser: 70, seccompProfile: {type: RuntimeDefault}}
+          initContainers:
+            - name: volcado
+              image: postgres:16-alpine
+              command: [sh, -c, "pg_dump -h db -U agro -d agroconecta | gzip > /copia/agro.sql.gz"]
+              env: [{name: PGPASSWORD, valueFrom: {secretKeyRef: {name: agro-secretos, key: DB_PASSWORD}}}]
+              securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+              volumeMounts: [{name: copia, mountPath: /copia}]
+          containers:
+            - name: subir
+              image: amazon/aws-cli:2.22.0
+              command: [sh, -c, "aws s3 cp /copia/agro.sql.gz s3://agro-datalake/respaldos/agro-$(date +%Y%m%d-%H%M).sql.gz --endpoint-url http://10.10.20.10:8333 && aws s3 cp /copia/agro.sql.gz s3://agro-datalake/respaldos/ultimo.sql.gz --endpoint-url http://10.10.20.10:8333"]
+              env:
+                - {name: HOME, value: /tmp}
+                - {name: AWS_DEFAULT_REGION, value: us-east-1}
+                - {name: AWS_REQUEST_CHECKSUM_CALCULATION, value: when_required}
+                - {name: AWS_ACCESS_KEY_ID, valueFrom: {secretKeyRef: {name: s3-datalake, key: S3_ACCESS_KEY}}}
+                - {name: AWS_SECRET_ACCESS_KEY, valueFrom: {secretKeyRef: {name: s3-datalake, key: S3_SECRET_KEY}}}
+              securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+              volumeMounts: [{name: copia, mountPath: /copia}]
+          volumes: [{name: copia, emptyDir: {}}]

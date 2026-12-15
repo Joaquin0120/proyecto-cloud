@@ -12,7 +12,7 @@ kind: NetworkPolicy
 metadata: {name: desde-ingress, namespace: agro}
 spec:
   podSelector:
-    matchExpressions: [{key: app, operator: In, values: [web, api, grafana]}]
+    matchExpressions: [{key: app, operator: In, values: [web, api, grafana, prometheus]}]
   policyTypes: [Ingress]
   ingress:
     - from:
@@ -30,3 +30,24 @@ spec:
         - podSelector:
             matchExpressions: [{key: app, operator: In, values: [api, spark, grafana, respaldo]}]
       ports: [{port: 5432}]
+---
+# Prometheus lee /metrics de la API; Grafana consulta a Prometheus
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: prometheus-a-api, namespace: agro}
+spec:
+  podSelector: {matchLabels: {app: api}}
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{podSelector: {matchLabels: {app: prometheus}}}]
+      ports: [{port: 8000}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: grafana-a-prometheus, namespace: agro}
+spec:
+  podSelector: {matchLabels: {app: prometheus}}
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{podSelector: {matchLabels: {app: grafana}}}]
+      ports: [{port: 9090}]
