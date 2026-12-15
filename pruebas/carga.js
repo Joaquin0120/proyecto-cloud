@@ -11,14 +11,21 @@ export const options = {
     { duration: '60s', target: 50 },
     { duration: '30s', target: 0 },
   ],
-  thresholds: { http_req_duration: ['p(95)<500'], http_req_failed: ['rate<0.01'] },
+  thresholds: {
+    http_req_duration: ['p(95)<500'], http_req_failed: ['rate<0.01'],
+    // Un umbral por ruta hace que k6 imprima su latencia por separado
+    'http_req_duration{ruta:inicio}': ['p(95)<500'], 'http_req_duration{ruta:productos}': ['p(95)<500'],
+    'http_req_duration{ruta:analitica}': ['p(95)<500'], 'http_req_duration{ruta:salud}': ['p(95)<500'],
+  },
 };
 
 const BASE = 'https://agro.local';
-const RUTAS = ['/', '/api/productos?limite=20', '/api/analitica', '/api/salud'];
+const RUTAS = { inicio: '/', productos: '/api/productos?limite=20', analitica: '/api/analitica', salud: '/api/salud' };
+const NOMBRES = Object.keys(RUTAS);
 
 export default function () {
-  const r = http.get(BASE + RUTAS[Math.floor(Math.random() * RUTAS.length)]);
+  const ruta = NOMBRES[Math.floor(Math.random() * NOMBRES.length)];
+  const r = http.get(BASE + RUTAS[ruta], { tags: { ruta } });
   check(r, { 'estado 200': (x) => x.status === 200 });
   sleep(0.2);
 }
